@@ -645,3 +645,104 @@ function gratList(){
 /* ================= Render ================= */
 var $ = function(id){ return document.getElementById(id); };
 var selectedMood = null, calCursor = null, entryFilter = "all", timerInt = null;
+function esc(s){
+  return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function renderMoods(){
+  var html="";
+  MOODS.forEach(function(m){
+    html += '<button type="button" class="mood-btn'+(selectedMood===m.id?" on":"")+'" data-mood="'+m.id+'"><span class="dot" style="background:'+m.color+'"></span>'+m.label+'</button>';
+  });
+  $("moodRow").innerHTML = html;
+}
+function renderToday(){
+  var t = todayStr();
+  var e = entryByDate(t);
+  $("todayDateLabel").textContent = fmtDate(t) + (e ? " · page already written — editing updates it" : " · a fresh page");
+  if(e && !$("entryText").dataset.touched){
+    $("entryText").value = e.text;
+    $("gratInput").value = e.grat || "";
+    selectedMood = e.mood;
+    renderMoods();
+    updateWordCount();
+  }
+  var idx = dayOfYear(new Date()) % PROMPTS.length;
+  $("promptToday").textContent = PROMPTS[idx];
+}
+function updateWordCount(){
+  var w = countWords($("entryText").value);
+  $("wordCount").textContent = w;
+  $("readTime").textContent = Math.max(1, Math.ceil(w/200));
+}
+function renderWeek(){
+  var dots = weekDots();
+  var on = dots.filter(function(x){ return x.has; }).length;
+  $("weekTitle").textContent = on + " of the last 7 days";
+  var html="";
+  var names=["Thu","Fri","Sat","Sun","Mon","Tue","Wed"];
+  dots.forEach(function(x,i){
+    var d = parseD(x.date);
+    html += '<div class="wd'+(x.has?" on":"")+'"><i></i><small>'+["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()]+'</small></div>';
+  });
+  $("weekDots").innerHTML = html;
+  $("msWords").textContent = totalWords();
+  var tm = topMood();
+  $("msTopMood").textContent = tm.mood.label;
+  $("msBest").textContent = bestStreak() + " days";
+  $("msStarred").textContent = starredCount();
+}
+function renderStats(){
+  var n = state.entries.length;
+  var w = totalWords();
+  var st = currentStreak();
+  var tm = topMood();
+  $("stEntries").textContent = n;
+  $("stStreak").textContent = st + (st===1?" day":" days");
+  var last = null;
+  state.entries.forEach(function(e){ if(!last || e.date>last.date) last=e; });
+  $("stStreakSub").textContent = last ? "Last page: " + fmtShort(last.date) : "No pages yet";
+  $("stWords").textContent = w;
+  $("stAvg").textContent = n ? "About " + Math.round(w/n) + " words a page" : "Write your first page";
+  $("stMood").textContent = tm.mood.label;
+  $("stMoodSub").textContent = tm.n + " of " + n + " pages";
+  $("hdrStreak").textContent = st + "-day streak";
+  $("heroEntries").textContent = n + (n===1?" page written":" pages written");
+  $("heroStreak").textContent = st + "-day streak";
+  document.querySelector(".hero .meta span:nth-child(3)").textContent = w + " words so far";
+}
+function renderCalendar(){
+  var now = new Date();
+  var y = calCursor ? calCursor.y : now.getFullYear();
+  var m = calCursor ? calCursor.m : now.getMonth();
+  var first = new Date(y, m, 1);
+  var daysIn = new Date(y, m+1, 0).getDate();
+  var startDow = first.getDay();
+  $("calTitle").textContent = first.toLocaleDateString("en-IN", {month:"long", year:"numeric"});
+  var html = "";
+  ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(function(d){ html += '<div class="dow">'+d+'</div>'; });
+  for(var i=0;i<startDow;i++) html += '<div class="day empty"></div>';
+  for(var d=1; d<=daysIn; d++){
+    var ds = y+"-"+pad(m+1)+"-"+pad(d);
+    var e = entryByDate(ds);
+    var isToday = ds===todayStr();
+    if(e){
+      var mo = moodById(e.mood);
+      html += '<button type="button" class="day has'+(isToday?" today":"")+'" data-date="'+ds+'">'+d+'<span class="mdot" style="background:'+mo.color+'"></span><small>'+mo.label+'</small></button>';
+    } else {
+      html += '<div class="day'+(isToday?" today":"")+'">'+d+'</div>';
+    }
+  }
+  $("calGrid").innerHTML = html;
+  var leg="";
+  MOODS.forEach(function(mo){ leg += '<span><span class="dot" style="background:'+mo.color+'"></span> '+mo.label+'</span>'; });
+  $("calLegend").innerHTML = leg;
+}
+function entryCard(e){
+  var mo = moodById(e.mood);
+  var words = countWords(e.text);
+  var excerpt = e.text.length > 140 ? e.text.slice(0,140).trim() + "…" : e.text;
+  return '<article class="card entry" data-id="'+e.id+'">'
+    + '<div class="top"><span class="date">'+fmtDate(e.date)+'</span>'
+    + '<span class="moodchip"><span class="dot" style="background:'+mo.color+'"></span>'+mo.label+'</span>'
+    + '<span class="helper">'+words+' words</span>'
+    + (e.starred?'<span class="helper" style="color:var(--bronze);font-weight:700">Starred</span>':"")
