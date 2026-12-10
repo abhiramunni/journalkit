@@ -491,3 +491,76 @@ footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
 <div id="drawer" role="dialog" aria-label="Read entry">
   <div class="sheet">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+      <div>
+        <span class="eyebrow" id="drawerEyebrow">Page</span>
+        <h3 id="drawerTitle"></h3>
+        <p class="helper" id="drawerMeta"></p>
+      </div>
+      <button class="iconbtn" id="drawerClose" type="button" aria-label="Close">&#10005; Close</button>
+    </div>
+    <p class="body" id="drawerBody"></p>
+    <p class="grat" id="drawerGrat" style="color:var(--bronze);font-weight:600"></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+      <button class="btn btn-gold" id="drawerStar" type="button">Star this page</button>
+      <button class="btn btn-ghost" id="drawerDelete" type="button">Delete this page</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= Data ================= */
+var LS_KEY = "journalkit_v1";
+var MOODS = [
+  {id:"bright", label:"Bright", score:5, color:"#d9a441"},
+  {id:"calm",   label:"Calm",   score:4, color:"#a98a6b"},
+  {id:"okay",   label:"Okay",   score:3, color:"#cbb89a"},
+  {id:"tired",  label:"Tired",  score:2, color:"#c98a6b"},
+  {id:"low",    label:"Low",    score:1, color:"#6b4a2f"}
+];
+var PROMPTS = [
+  "What is one thing today that went better than you expected?",
+  "Describe your day in three sentences — no more, no less.",
+  "What are you carrying into tomorrow that you could set down tonight?",
+  "Write about a small kindness you noticed today, from anyone.",
+  "What did your body need today that it did not get?",
+  "Finish this sentence ten times: Right now I feel…",
+  "What would today look like if it had gone exactly as you hoped?",
+  "Who made today easier, and have you told them?",
+  "What is the one thing you keep avoiding? Name it in one line.",
+  "Describe the best ten minutes of your day in detail.",
+  "What are you looking forward to this week — even a tiny thing?",
+  "If today had a title, like a chapter in a book, what would it be?"
+];
+var GUIDES = [
+  {t:"Start tiny, stay honest", b:"One honest sentence beats a perfect page you never write. If all you have is 'today was long', write that. The habit is the win."},
+  {t:"Morning pages, evening pages", b:"Mornings are for clearing your head before the day starts. Evenings are for closing it down. Pick one — both is a bonus, not a rule."},
+  {t:"Mood first, words second", b:"Naming how you feel takes ten seconds and makes the writing easier. A 'tired' day is not a failed day; it is data."},
+  {t:"When the page is blank", b:"Use the prompt, describe the room you are sitting in, or list three things you can hear. Any sentence breaks the freeze."},
+  {t:"Re-read, don't re-judge", b:"Once a week, read a page from seven days ago. You will spot patterns — what lifts you, what drains you — that a single day hides."},
+  {t:"Your words are yours", b:"This journal never leaves your device. No account, no cloud. If a page matters, copy the summary out — browsers forget when cleared."}
+];
+function pad(n){ return (n<10?"0":"")+n; }
+function dstr(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function parseD(s){ var p=s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+function fmtDate(s){
+  var d = parseD(s);
+  return d.toLocaleDateString("en-IN", {weekday:"short", day:"numeric", month:"short", year:"numeric"});
+}
+function fmtShort(s){
+  var d = parseD(s);
+  return d.toLocaleDateString("en-IN", {weekday:"short", day:"numeric", month:"short"});
+}
+function todayStr(){ return dstr(new Date()); }
+function countWords(t){ t=(t||"").trim(); return t ? t.split(/\s+/).length : 0; }
+function moodById(id){ for(var i=0;i<MOODS.length;i++) if(MOODS[i].id===id) return MOODS[i]; return MOODS[2]; }
+function dayOfYear(d){ var start=new Date(d.getFullYear(),0,0); return Math.floor((d-start)/86400000); }
+
+var SEED_ENTRIES = [
+  {id:"e1", date:"2026-12-04", mood:"calm", starred:false, sample:true,
+   text:"Slow morning. Amma made filter coffee and the house smelled of it before I woke up. I spent the afternoon on the MockKit build and it finally clicked — the timer logic stopped fighting me. Walked to the shop in the evening for no reason at all and it felt good to move. Nothing big happened today, and I am learning that is fine.",
+   grat:"Amma's filter coffee"},
+  {id:"e2", date:"2026-12-05", mood:"bright", starred:true, sample:true,
+   text:"Good day. The interview prep app went live and two friends tried it the same evening. One of them said the mock timer actually helped her practise out loud, which is the whole point. I cooked sambar for dinner and it turned out better than last time — less salt, more patience. Went to bed feeling like the work is adding up to something.",
