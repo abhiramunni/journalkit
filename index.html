@@ -843,3 +843,102 @@ function renderJar(){
   $("jarCount").textContent = items.length;
   $("jarList").innerHTML = items.map(function(g){
     return '<li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#b4552d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>'+esc(g)+'</span></li>';
+
+  }).join("");
+}
+function renderGuides(){
+  $("guideGrid").innerHTML = GUIDES.map(function(g,i){
+    return '<div class="card guide"><div class="n">'+(i+1)+'</div><h3>'+esc(g.t)+'</h3><p>'+esc(g.b)+'</p></div>';
+  }).join("");
+}
+function renderAll(){
+  renderMoods(); renderToday(); renderWeek(); renderStats(); renderCalendar(); renderEntries(); renderInsights(); renderDeck(); renderJar(); renderGuides();
+  $("hdrDate").textContent = new Date().toLocaleDateString("en-IN", {weekday:"long", day:"numeric", month:"long"});
+  $("remindSel").value = state.remind || "21:00";
+}
+
+/* ================= Actions ================= */
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+}
+function saveToday(){
+  var text = $("entryText").value.trim();
+  if(!selectedMood){ toast("Pick a mood first — how did today feel?"); return; }
+  if(!text){ toast("Write at least a sentence first."); return; }
+  var t = todayStr();
+  var e = entryByDate(t);
+  var grat = $("gratInput").value.trim();
+  if(e){
+    e.text = text; e.mood = selectedMood; e.grat = grat; e.sample = false;
+  } else {
+    state.entries.push({id:"e"+Date.now(), date:t, mood:selectedMood, starred:false, sample:false, text:text, grat:grat});
+  }
+  save();
+  $("savedNoteText").textContent = "Saved — " + countWords(text) + " words on today's page. See you tomorrow.";
+  $("savedNote").classList.add("show");
+  renderWeek(); renderStats(); renderCalendar(); renderEntries(); renderInsights(); renderJar();
+  toast("Today's page is saved.");
+}
+function openDrawer(e){
+  var mo = moodById(e.mood);
+  $("drawerEyebrow").textContent = "Page · " + mo.label;
+  $("drawerTitle").textContent = fmtDate(e.date);
+  $("drawerMeta").textContent = countWords(e.text) + " words · " + mo.label + " day" + (e.starred ? " · Starred" : "");
+  $("drawerBody").textContent = e.text;
+  $("drawerGrat").textContent = e.grat ? "One good thing: " + e.grat : "";
+  $("drawerStar").textContent = e.starred ? "Unstar this page" : "Star this page";
+  $("drawer").dataset.id = e.id;
+  $("drawer").classList.add("show");
+}
+function closeDrawer(){ $("drawer").classList.remove("show"); }
+function buildSummary(){
+  var tm = topMood();
+  var lines = [];
+  lines.push("My journal — " + state.entries.length + " pages, " + totalWords() + " words, " + currentStreak() + "-day streak.");
+  lines.push("Most common mood: " + tm.mood.label + " (" + tm.n + " of " + state.entries.length + " pages).");
+  lines.push("Longest streak: " + bestStreak() + " days.");
+  var g = gratList();
+  if(g.length) lines.push("Good things I noticed: " + g.join("; ") + ".");
+  return lines.join("\n");
+}
+
+/* ================= Events ================= */
+document.addEventListener("click", function(ev){
+  var t = ev.target;
+  var mb = t.closest ? t.closest(".mood-btn") : null;
+  if(mb){ selectedMood = mb.getAttribute("data-mood"); renderMoods(); return; }
+  var chip = t.closest ? t.closest("#entryFilters .chip") : null;
+  if(chip){
+    entryFilter = chip.getAttribute("data-f");
+    document.querySelectorAll("#entryFilters .chip").forEach(function(c){ c.classList.toggle("on", c===chip); });
+    renderEntries(); return;
+  }
+  var pc = t.closest ? t.closest("#promptList .chip") : null;
+  if(pc){ state.deckIdx = +pc.getAttribute("data-prompt"); save(); renderDeck(); return; }
+  var day = t.closest ? t.closest(".day.has") : null;
+  if(day){ var e = entryByDate(day.getAttribute("data-date")); if(e) openDrawer(e); return; }
+  var ar = t.closest ? t.closest(".act-read") : null;
+  if(ar){
+    var card = ar.closest(".entry");
+    card.classList.toggle("open");
+    ar.textContent = card.classList.contains("open") ? "Hide full page" : "Read full page";
+    return;
+  }
+  var as = t.closest ? t.closest(".act-star") : null;
+  if(as){
+    var card2 = as.closest(".entry");
+    var e2 = null;
+    state.entries.forEach(function(x){ if(x.id===card2.getAttribute("data-id")) e2=x; });
+    if(e2){ e2.starred = !e2.starred; save(); renderEntries(); renderWeek(); toast(e2.starred ? "Starred — kept close." : "Unstarred."); }
+    return;
+  }
+  var ad = t.closest ? t.closest(".act-del") : null;
+  if(ad){
+    var card3 = ad.closest(".entry");
+    var id3 = card3.getAttribute("data-id");
+    state.entries = state.entries.filter(function(x){ return x.id!==id3; });
