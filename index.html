@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JournalKit — Ten Quiet Minutes, One Honest Page</title>
+<meta name="description" content="JournalKit is a private daily journal and mood companion. Write today's page, track how you feel, and watch your streak grow — everything stays on your device.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650;9..144,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  --paper:#f7f1e6; --paper2:#fdf9f1; --ink:#2a1d12; --ink2:#5c4632; --muted:#8a715a;
+  --line:#e5d9c3; --bronze:#a9702f; --amber:#d9a441; --gold:#e8b95a; --terra:#b4552d;
+  --rose:#c98a6b; --sand:#cbb89a; --taupe:#a98a6b; --umber:#6b4a2f; --card:#fffdf7;
+  --shadow:0 10px 30px rgba(42,29,18,.10); --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif}
+img{max-width:100%;display:block}
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit;font-size:15px;color:var(--ink)}
+a{color:var(--bronze)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--bronze);font-weight:700}
+.helper{color:var(--muted);font-size:13.5px;line-height:1.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:999px;padding:12px 22px;font-weight:700;font-size:15px;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn-gold{background:linear-gradient(135deg,#e8b95a,#c98a2e);color:#241505;box-shadow:0 6px 18px rgba(201,138,46,.35)}
+.btn-gold:hover{transform:translateY(-1px)}
+.btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink2)}
+.btn-ghost:hover{border-color:var(--bronze)}
+.btn-danger{background:#f3e2d8;color:#8a2f16}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fffdf7;font-size:13px;font-weight:600;color:var(--ink2)}
+.chip.on{background:var(--ink);color:#f7f1e6;border-color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+/* ---------- intro ---------- */
+#intro{position:fixed;inset:0;z-index:200;background:radial-gradient(120% 120% at 50% 0%,#3a2718 0%,#241812 55%,#180f08 100%);color:#f7f1e6;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;transition:opacity .6s,visibility .6s}
+#intro.hide{opacity:0;visibility:hidden;pointer-events:none}
+#intro .mark{width:84px;height:84px;border-radius:22px;background:linear-gradient(135deg,#e8b95a,#b4552d);display:flex;align-items:center;justify-content:center;box-shadow:0 18px 50px rgba(232,185,90,.35);animation:floaty 2.6s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-9px) rotate(1.5deg)}}
+#intro h1{font-size:clamp(44px,9vw,76px);font-weight:800;letter-spacing:-.02em;margin:26px 0 6px;animation:rise .8s .15s both}
+#intro p{color:#d8c3a5;font-size:17px;animation:rise .8s .35s both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+#intro .bar{width:min(280px,70vw);height:4px;background:rgba(247,241,230,.18);border-radius:99px;margin-top:34px;overflow:hidden}
+#intro .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e8b95a,#b4552d);border-radius:99px;transition:width .12s linear}
+#intro .skip{margin-top:22px;background:none;border:none;color:#cbb89a;font-size:13.5px;text-decoration:underline;text-underline-offset:3px}
+/* ---------- coach ---------- */
+#coach{position:fixed;inset:0;z-index:190;background:rgba(24,15,8,.62);display:none;align-items:flex-end;justify-content:center;padding:18px}
+#coach.show{display:flex}
+#coach .sheet{background:var(--paper2);border-radius:22px;max-width:520px;width:100%;padding:26px 26px 22px;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:sheetup .35s both}
