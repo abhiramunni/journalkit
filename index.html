@@ -389,3 +389,105 @@ footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
           <div class="summary-line" id="summaryLine"></div>
         </div>
         <div class="card pane">
+          <span class="eyebrow">How your moods split</span>
+          <div id="moodDist" style="margin-top:8px"></div>
+          <p class="helper" style="margin-top:14px">Moods are a weather report, not a grade. Low days are part of the record — they make the bright ones honest.</p>
+          <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+            <button class="btn btn-ghost" id="btnCopySummary" type="button">Copy my journal summary</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Prompts + gratitude -->
+  <section>
+    <div class="wrap">
+      <div class="two-col">
+        <div class="card prompt-deck">
+          <span class="eyebrow">Prompt deck &middot; 12 to draw from</span>
+          <p class="big" id="deckPrompt"></p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-gold" id="btnShuffle" type="button">Draw another</button>
+            <button class="btn btn-ghost" id="btnDeckUse" type="button">Use this one today</button>
+          </div>
+          <div class="prompt-list" id="promptList" style="margin-top:18px"></div>
+        </div>
+        <div class="card jar">
+          <span class="eyebrow">Gratitude jar &middot; <span id="jarCount">4</span> good things</span>
+          <h3 class="serif" style="font-size:22px;margin:8px 0 4px">Small things, kept safe.</h3>
+          <p class="helper">Every "one good thing" you write lands here. On a hard day, open the jar.</p>
+          <ul id="jarList"></ul>
+          <div class="addrow">
+            <input id="jarInput" type="text" placeholder="Add a good thing…" maxlength="120" aria-label="Add a good thing">
+            <button class="btn btn-gold" id="btnJarAdd" type="button">Add</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Guides -->
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>How to keep it going</h2>
+        <span class="helper">Six plain-language guides. No guru talk.</span>
+      </div>
+      <div class="guides" id="guideGrid"></div>
+    </div>
+  </section>
+
+  <!-- Flatlay band -->
+  <section>
+    <div class="wrap">
+      <div class="band">
+        <img src="journalkit-flatlay.webp" alt="A closed cloth journal with a ribbon, fountain pen, glasses and a candle on cream linen" onerror="this.style.display='none'">
+        <div class="veil"></div>
+        <div class="txt">
+          <span class="eyebrow" style="color:#e8b95a">The evening ritual</span>
+          <h2>Same time, same chair, same page.</h2>
+          <p>Habits stick to places and times, not willpower. Pick a chair and a ten-minute slot — after dinner, before bed — and let the page meet you there.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section>
+    <div class="wrap">
+      <div class="card settings">
+        <span class="eyebrow">Settings &middot; Yours alone</span>
+        <h3 class="serif" style="font-size:22px;margin:8px 0 4px">Your journal lives on this device.</h3>
+        <p class="helper">Nothing you write leaves this browser. There is no account, no sync, no backup — if you clear this browser's data, the pages go with it. Copy your summary out if a page matters to you.</p>
+        <div class="row">
+          <label for="remindSel" style="font-weight:700;font-size:14px">Evening reminder</label>
+          <select id="remindSel">
+            <option value="20:30">8:30 PM</option>
+            <option value="21:00" selected>9:00 PM</option>
+            <option value="21:30">9:30 PM</option>
+            <option value="22:00">10:00 PM</option>
+            <option value="off">Off</option>
+          </select>
+          <span class="helper">A quiet nudge at your chosen time. (This device only — it can't buzz a closed tab.)</span>
+        </div>
+        <div class="row">
+          <button class="btn btn-ghost" id="btnRemoveSamples" type="button">Remove sample pages</button>
+          <button class="btn btn-danger" id="btnErase" type="button">Erase everything</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <span>JournalKit — a private daily journal. Your words stay on your device.</span>
+      <span>Made for ten quiet minutes a day.</span>
+    </div>
+  </footer>
+</main>
+
+<!-- Entry drawer -->
+<div id="drawer" role="dialog" aria-label="Read entry">
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
