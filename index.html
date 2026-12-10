@@ -298,3 +298,94 @@ footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
           <button class="btn btn-gold" id="btnSave" type="button" style="width:100%;justify-content:center;margin-top:16px">Save today's page</button>
           <div class="saved-note" id="savedNote"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span id="savedNoteText">Saved. See you tomorrow.</span></div>
           <p class="helper" style="margin-top:12px">Already wrote today? Saving again updates today's page — it never makes a second one.</p>
+        </div>
+        <div class="side-stack">
+          <div class="card pane">
+            <span class="eyebrow">Your week at a glance</span>
+            <h3 class="serif" style="font-size:21px;margin:8px 0 4px" id="weekTitle">6 of the last 7 days</h3>
+            <p class="helper" id="weekSub">One page a day keeps the streak alive.</p>
+            <div class="weekdots" id="weekDots"></div>
+            <div class="mini-stat" style="margin-top:18px">
+              <div class="ms"><b id="msWords">340</b><span>words written</span></div>
+              <div class="ms"><b id="msTopMood">Bright</b><span>most common mood</span></div>
+              <div class="ms"><b id="msBest">6 days</b><span>longest streak</span></div>
+              <div class="ms"><b id="msStarred">1</b><span>starred pages</span></div>
+            </div>
+          </div>
+          <div class="card pane">
+            <span class="eyebrow">A gentle nudge</span>
+            <h3 class="serif" style="font-size:21px;margin:8px 0 6px">The two-minute rule</h3>
+            <p class="helper" style="font-size:14.5px;color:var(--ink2)">Stuck on a blank page? Write two minutes, badly, about anything — the kettle, the traffic, the weather. Most days the second sentence writes itself.</p>
+            <button class="btn btn-ghost" id="btnTwoMin" type="button" style="margin-top:14px">Start a 2-minute timer</button>
+            <p class="helper" id="timerLine" style="margin-top:10px;font-weight:700;color:var(--bronze)"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats strip -->
+  <section>
+    <div class="wrap">
+      <div class="stats">
+        <div class="card stat"><b id="stEntries">6</b><span>pages written</span><small>Since you started on 4 Dec</small></div>
+        <div class="card stat"><b id="stStreak">6 days</b><span>current streak</span><small id="stStreakSub">Last page: yesterday</small></div>
+        <div class="card stat"><b id="stWords">340</b><span>words in total</span><small id="stAvg">About 57 words a page</small></div>
+        <div class="card stat"><b id="stMood">Bright</b><span>most common mood</span><small id="stMoodSub">2 of 6 pages</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mood calendar -->
+  <section id="calSec">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Your month in moods</h2>
+        <span class="helper">Tap a coloured day to re-read that page.</span>
+      </div>
+      <div class="card cal-wrap">
+        <div class="cal-head">
+          <h3 class="serif" style="font-size:22px" id="calTitle">December 2026</h3>
+          <div style="display:flex;gap:8px">
+            <button class="iconbtn" id="calPrev" type="button" aria-label="Previous month">&#8249; Prev</button>
+            <button class="iconbtn" id="calNext" type="button" aria-label="Next month">Next &#8250;</button>
+          </div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend" id="calLegend"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Entries -->
+  <section id="entriesSec">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Past pages</h2>
+        <span class="helper">Newest first. Star the ones you want to keep close.</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px" id="entryFilters">
+        <button class="chip on" data-f="all" type="button">All pages</button>
+        <button class="chip" data-f="starred" type="button">Starred only</button>
+        <button class="chip" data-f="bright" type="button">Bright days</button>
+        <button class="chip" data-f="low" type="button">Low days</button>
+      </div>
+      <div id="entryList"></div>
+    </div>
+  </section>
+
+  <!-- Insights -->
+  <section id="insightsSec">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>What your pages say</h2>
+        <span class="helper">Patterns, not judgements. Only your own words feed this.</span>
+      </div>
+      <div class="insights">
+        <div class="card pane">
+          <span class="eyebrow">Mood over the last 7 days</span>
+          <canvas id="moodChart" width="640" height="190" aria-label="Mood chart for the last 7 days"></canvas>
+          <p class="helper" id="chartNote" style="margin-top:10px">Higher is brighter. A gap means no page that day.</p>
+          <div class="summary-line" id="summaryLine"></div>
+        </div>
+        <div class="card pane">
