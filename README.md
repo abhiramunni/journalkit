@@ -36,3 +36,4 @@ Single self-contained `index.html` (no backend, no build step). Runs entirely cl
 - 76/76 headless jsdom assertions pass (seed numbers, save flow, star/filter/delete, calendar navigation, prompt deck, gratitude jar, timer, remove-samples, erase-all), `node --check` clean on both script blocks, zero uncaught JS errors.
 - 1 real bug found and fixed pre-publish: the week-summary line was only updated inside the canvas draw function, so it stayed on its placeholder text when the canvas context was unavailable — it now updates in the insights render path.
 - Hand-verified seed numbers: 6 entries (Dec 4–9), 340 words total, ~57 words a page, 6-day streak, top mood Bright (2 of 6), 7-day mood average 3.5/5, prompt of the day #9 ("What is the one thing you keep avoiding? Name it in one line.").
+Live verification: 2026-12-10 — site renders, QA 76/76.
