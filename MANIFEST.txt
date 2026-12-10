@@ -1,0 +1,3 @@
+JournalKit — A Daily Journal & Mood Companion
+Live: https://abhiramunni.github.io/journalkit/
+Files: index.html, journalkit-hero.webp, journalkit-flatlay.webp, README.md, qa-test.js, favicon.svg, .nojekyll, LICENSE, MANIFEST.txt, 404.html, robots.txt
