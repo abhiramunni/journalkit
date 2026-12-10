@@ -942,3 +942,106 @@ document.addEventListener("click", function(ev){
     var card3 = ad.closest(".entry");
     var id3 = card3.getAttribute("data-id");
     state.entries = state.entries.filter(function(x){ return x.id!==id3; });
+    save(); renderAll(); toast("Page deleted.");
+    return;
+  }
+});
+$("entryText").addEventListener("input", function(){
+  $("entryText").dataset.touched = "1";
+  updateWordCount();
+  $("savedNote").classList.remove("show");
+});
+$("btnSave").addEventListener("click", saveToday);
+$("btnNewPrompt").addEventListener("click", function(){
+  var idx = (dayOfYear(new Date()) + 1 + Math.floor(Math.random()*PROMPTS.length)) % PROMPTS.length;
+  $("promptToday").textContent = PROMPTS[idx];
+});
+$("btnUsePrompt").addEventListener("click", function(){
+  var p = $("promptToday").textContent;
+  var ta = $("entryText");
+  if(!ta.value.trim()){ ta.value = p + "\n\n"; }
+  else { ta.value = ta.value.replace(/\s+$/,"") + "\n\n" + p + "\n\n"; }
+  ta.dataset.touched = "1";
+  updateWordCount();
+  try{ ta.focus(); }catch(e){}
+  try{ ta.scrollIntoView({behavior:"smooth", block:"center"}); }catch(e){}
+});
+$("btnShuffle").addEventListener("click", function(){
+  state.deckIdx = (state.deckIdx + 1 + Math.floor(Math.random()*5)) % PROMPTS.length;
+  save(); renderDeck();
+});
+$("btnDeckUse").addEventListener("click", function(){
+  var p = PROMPTS[state.deckIdx % PROMPTS.length];
+  var ta = $("entryText");
+  if(!ta.value.trim()){ ta.value = p + "\n\n"; }
+  else { ta.value = ta.value.replace(/\s+$/,"") + "\n\n" + p + "\n\n"; }
+  ta.dataset.touched = "1";
+  updateWordCount();
+  try{ ta.scrollIntoView({behavior:"smooth", block:"center"}); }catch(e){}
+  toast("Prompt added to today's page.");
+});
+$("btnJarAdd").addEventListener("click", function(){
+  var v = $("jarInput").value.trim();
+  if(!v){ toast("Write a good thing first."); return; }
+  var t = todayStr();
+  var e = entryByDate(t);
+  if(e){ e.grat = v; }
+  else { state.entries.push({id:"e"+Date.now(), date:t, mood:selectedMood||"okay", starred:false, sample:false, text:"", grat:v}); }
+  $("jarInput").value = "";
+  save(); renderJar(); renderEntries(); renderStats();
+  toast("Added to the gratitude jar.");
+});
+$("btnCopySummary").addEventListener("click", function(){
+  var s = buildSummary();
+  function done(){ toast("Journal summary copied."); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(s).then(done, function(){ toast("Copy blocked — select the text manually."); });
+  } else { toast("Copy is not available in this browser."); }
+});
+$("btnTwoMin").addEventListener("click", function(){
+  if(timerInt){ clearInterval(timerInt); timerInt=null; $("timerLine").textContent=""; $("btnTwoMin").textContent="Start a 2-minute timer"; return; }
+  var left = 120;
+  $("btnTwoMin").textContent = "Stop the timer";
+  $("timerLine").textContent = "2:00 — just write, badly is fine.";
+  timerInt = setInterval(function(){
+    left--;
+    if(left<=0){
+      clearInterval(timerInt); timerInt=null;
+      $("timerLine").textContent = "Two minutes done. Keep going, or save and stop — either counts.";
+      $("btnTwoMin").textContent = "Start a 2-minute timer";
+      toast("Two minutes done — well written.");
+      return;
+    }
+    var mm = Math.floor(left/60), ss = left%60;
+    $("timerLine").textContent = mm+":"+(ss<10?"0":"")+ss+" — just write, badly is fine.";
+  }, 1000);
+});
+$("calPrev").addEventListener("click", function(){
+  var now = new Date();
+  var y = calCursor ? calCursor.y : now.getFullYear();
+  var m = calCursor ? calCursor.m : now.getMonth();
+  m--; if(m<0){ m=11; y--; }
+  calCursor = {y:y, m:m}; renderCalendar();
+});
+$("calNext").addEventListener("click", function(){
+  var now = new Date();
+  var y = calCursor ? calCursor.y : now.getFullYear();
+  var m = calCursor ? calCursor.m : now.getMonth();
+  m++; if(m>11){ m=0; y++; }
+  calCursor = {y:y, m:m}; renderCalendar();
+});
+$("ctaWrite").addEventListener("click", function(){
+  try{ $("todaySec").scrollIntoView({behavior:"smooth"}); }catch(e){}
+  try{ $("entryText").focus(); }catch(e){}
+});
+$("ctaPast").addEventListener("click", function(){
+  try{ $("entriesSec").scrollIntoView({behavior:"smooth"}); }catch(e){}
+});
+$("drawerClose").addEventListener("click", closeDrawer);
+$("drawer").addEventListener("click", function(ev){ if(ev.target===$("drawer")) closeDrawer(); });
+$("drawerStar").addEventListener("click", function(){
+  var id = $("drawer").dataset.id, e=null;
+  state.entries.forEach(function(x){ if(x.id===id) e=x; });
+  if(e){ e.starred=!e.starred; save(); renderEntries(); renderWeek(); openDrawer(e); toast(e.starred?"Starred.":"Unstarred."); }
+});
+$("drawerDelete").addEventListener("click", function(){
