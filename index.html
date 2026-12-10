@@ -1045,3 +1045,80 @@ $("drawerStar").addEventListener("click", function(){
   if(e){ e.starred=!e.starred; save(); renderEntries(); renderWeek(); openDrawer(e); toast(e.starred?"Starred.":"Unstarred."); }
 });
 $("drawerDelete").addEventListener("click", function(){
+  var id = $("drawer").dataset.id;
+  state.entries = state.entries.filter(function(x){ return x.id!==id; });
+  save(); closeDrawer(); renderAll(); toast("Page deleted.");
+});
+$("remindSel").addEventListener("change", function(){
+  state.remind = $("remindSel").value; save();
+  toast(state.remind==="off" ? "Reminder off." : "Reminder set for " + state.remind + ".");
+});
+$("btnRemoveSamples").addEventListener("click", function(){
+  if(!state.samples){ toast("Sample pages are already gone."); return; }
+  state.entries = state.entries.filter(function(e){ return !e.sample; });
+  state.samples = false;
+  save(); renderAll();
+  toast("Sample pages removed. Your own pages are untouched.");
+});
+var eraseArm = false;
+$("btnErase").addEventListener("click", function(){
+  if(!eraseArm){ eraseArm=true; $("btnErase").textContent="Tap again to erase everything"; setTimeout(function(){ eraseArm=false; $("btnErase").textContent="Erase everything"; }, 4000); return; }
+  eraseArm=false;
+  state = seedState();
+  state.entries = [];
+  state.samples = false;
+  selectedMood = null;
+  $("entryText").value=""; $("gratInput").value=""; $("entryText").dataset.touched="";
+  save(); renderAll(); updateWordCount();
+  $("btnErase").textContent="Erase everything";
+  toast("Everything erased. A fresh journal.");
+});
+
+/* ================= Intro & coach ================= */
+var COACH = [
+  {t:"Write today's page", x:"Pick how the day felt, answer the prompt or write freely, and save. One entry a day — that's the whole habit."},
+  {t:"Watch your month fill in", x:"Every page colours a day on your calendar. Tap any coloured day to re-read what you wrote."},
+  {t:"Your words stay yours", x:"Everything lives on this device — no account, no cloud. Star the pages you want to keep close."}
+];
+var coachStep = 0;
+function showCoach(step){
+  coachStep = step;
+  $("coachTitle").textContent = COACH[step].t;
+  $("coachText").textContent = COACH[step].x;
+  document.querySelectorAll("#coach .dots i").forEach(function(d,i){ d.classList.toggle("on", i===step); });
+  $("coachNext").textContent = step===COACH.length-1 ? "Start writing" : "Next";
+  $("coach").classList.add("show");
+}
+function hideCoach(){ $("coach").classList.remove("show"); }
+$("coachNext").addEventListener("click", function(){
+  if(coachStep>=COACH.length-1){ hideCoach(); }
+  else showCoach(coachStep+1);
+});
+$("coachSkip").addEventListener("click", hideCoach);
+function runIntro(){
+  var intro = $("intro"), bar = $("introBar");
+  var seen = false;
+  try{ seen = localStorage.getItem("journalkit_seen")==="1"; }catch(e){}
+  var dur = seen ? 900 : 3600;
+  var start = Date.now();
+  function tick(){
+    var p = Math.min(1, (Date.now()-start)/dur);
+    bar.style.width = Math.round(p*100)+"%";
+    if(p>=1){ finish(); } else { setTimeout(tick, 100); }
+  }
+  function finish(){
+    intro.classList.add("hide");
+    try{ localStorage.setItem("journalkit_seen","1"); }catch(e){}
+    if(!seen){ setTimeout(function(){ showCoach(0); }, 450); }
+  }
+  $("introSkip").addEventListener("click", finish);
+  intro.addEventListener("click", function(ev){ if(ev.target===intro) finish(); });
+  tick();
+}
+
+/* ================= Init ================= */
+renderAll();
+runIntro();
+</script>
+</body>
+</html>
