@@ -564,3 +564,84 @@ var SEED_ENTRIES = [
    grat:"Amma's filter coffee"},
   {id:"e2", date:"2026-12-05", mood:"bright", starred:true, sample:true,
    text:"Good day. The interview prep app went live and two friends tried it the same evening. One of them said the mock timer actually helped her practise out loud, which is the whole point. I cooked sambar for dinner and it turned out better than last time — less salt, more patience. Went to bed feeling like the work is adding up to something.",
+   grat:"A friend saying the app helped her"},
+  {id:"e3", date:"2026-12-06", mood:"tired", starred:false, sample:true,
+   text:"Long bus ride, longer day. The Ooty planning kept going in circles and I felt my patience thinning by evening. Skipped the gym, ate late, and fell asleep on the sofa for twenty minutes before dinner. Not every day needs a lesson. Some days just need sleep.",
+   grat:"Twenty minutes of sleep on the sofa"},
+  {id:"e4", date:"2026-12-07", mood:"calm", starred:false, sample:true,
+   text:"Sunday. Washed clothes, cleaned the room, and finally fixed the loose shelf that has been wobbling for weeks. Called Achan in the evening and we talked about nothing important for half an hour. I keep noticing that the quiet days are the ones I remember most clearly when I write them down.",
+   grat:"A long, unhurried call with Achan"},
+  {id:"e5", date:"2026-12-08", mood:"bright", starred:false, sample:true,
+   text:"The garden app went live and the watering reminders actually work — the curry leaf plant looks happier already. Also finished the first draft of the MAT101 solutions and the maths finally feels less scary. Small wins, but they are stacking. Bought mangoes on the way home and ate two standing in the kitchen.",
+   grat:"Mangoes, eaten standing in the kitchen"},
+  {id:"e6", date:"2026-12-09", mood:"low", starred:false, sample:true,
+   text:"Heavy day. The job hunt replies are slow and the waiting gets into my head more than I admit. I kept refreshing the inbox like the answer would change. Went for a walk after dark and the air was cool enough to think straight. Tomorrow I will apply to two places and stop checking the phone every ten minutes.",
+   grat:"Cool air on the evening walk"}
+];
+function seedState(){
+  return {
+    entries: SEED_ENTRIES.map(function(e){ return {id:e.id, date:e.date, mood:e.mood, starred:e.starred, sample:e.sample, text:e.text, grat:e.grat}; }),
+    samples: true,
+    remind: "21:00",
+    deckIdx: 0,
+    seen: false
+  };
+}
+var state = load();
+function load(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(raw){ var s = JSON.parse(raw); if(s && s.entries) return s; }
+  }catch(e){}
+  var s2 = seedState();
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(s2)); }catch(e){}
+  return s2;
+}
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+
+/* ================= Derived stats ================= */
+function entryByDate(ds){ for(var i=0;i<state.entries.length;i++) if(state.entries[i].date===ds) return state.entries[i]; return null; }
+function totalWords(){ var t=0; for(var i=0;i<state.entries.length;i++) t+=countWords(state.entries[i].text); return t; }
+function currentStreak(){
+  var n=0, d=new Date();
+  if(!entryByDate(dstr(d))) d.setDate(d.getDate()-1);
+  while(entryByDate(dstr(d))){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function bestStreak(){
+  var best=0, run=0, d=new Date(2026,11,1), end=new Date();
+  var seen={}; for(var i=0;i<state.entries.length;i++) seen[state.entries[i].date]=1;
+  while(d<=end){ if(seen[dstr(d)]){ run++; if(run>best) best=run; } else run=0; d.setDate(d.getDate()+1); }
+  return best;
+}
+function weekDots(){
+  var out=[], d=new Date();
+  for(var i=6;i>=0;i--){ var dd=new Date(); dd.setDate(d.getDate()-i); out.push({date:dstr(dd), has:!!entryByDate(dstr(dd))}); }
+  return out;
+}
+function topMood(){
+  var counts={}; MOODS.forEach(function(m){ counts[m.id]=0; });
+  state.entries.forEach(function(e){ if(counts[e.mood]!==undefined) counts[e.mood]++; });
+  var best=MOODS[2], bestN=-1;
+  MOODS.forEach(function(m){ if(counts[m.id]>bestN){ bestN=counts[m.id]; best=m; } });
+  return {mood:best, n:bestN};
+}
+function weekMoodAvg(){
+  var vals=[], d=new Date();
+  for(var i=6;i>=0;i--){ var dd=new Date(); dd.setDate(d.getDate()-i); var e=entryByDate(dstr(dd)); vals.push(e?moodById(e.mood).score:null); }
+  var nums=vals.filter(function(v){ return v!==null; });
+  var avg = nums.length ? (nums.reduce(function(a,b){return a+b;},0)/nums.length) : 0;
+  return {vals:vals, avg:avg, n:nums.length};
+}
+function starredCount(){ var n=0; state.entries.forEach(function(e){ if(e.starred) n++; }); return n; }
+function gratList(){
+  var out=[];
+  state.entries.forEach(function(e){ if(e.grat) out.push(e.grat); });
+  return out;
+}
+</script>
+
+<script>
+/* ================= Render ================= */
+var $ = function(id){ return document.getElementById(id); };
+var selectedMood = null, calCursor = null, entryFilter = "all", timerInt = null;
