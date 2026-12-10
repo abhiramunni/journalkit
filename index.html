@@ -746,3 +746,100 @@ function entryCard(e){
     + '<span class="moodchip"><span class="dot" style="background:'+mo.color+'"></span>'+mo.label+'</span>'
     + '<span class="helper">'+words+' words</span>'
     + (e.starred?'<span class="helper" style="color:var(--bronze);font-weight:700">Starred</span>':"")
+    + '</div>'
+    + '<p class="excerpt">'+esc(excerpt)+'</p>'
+    + '<p class="full">'+esc(e.text)+'</p>'
+    + (e.grat?'<p class="grat">One good thing: '+esc(e.grat)+'</p>':"")
+    + '<div class="actions">'
+    + '<button type="button" class="iconbtn act-read">Read full page</button>'
+    + '<button type="button" class="iconbtn act-star'+(e.starred?" starred":"")+'">'+(e.starred?"Unstar":"Star")+'</button>'
+    + '<button type="button" class="iconbtn act-del">Delete</button>'
+    + '</div></article>';
+}
+function renderEntries(){
+  var list = state.entries.slice().sort(function(a,b){ return b.date.localeCompare(a.date); });
+  if(entryFilter==="starred") list = list.filter(function(e){ return e.starred; });
+  if(entryFilter==="bright") list = list.filter(function(e){ return e.mood==="bright"; });
+  if(entryFilter==="low") list = list.filter(function(e){ return e.mood==="low"; });
+  if(!list.length){
+    $("entryList").innerHTML = '<div class="card empty-state"><h3 class="serif" style="font-size:20px;margin-bottom:6px">No pages here yet.</h3><p>Try another filter — or write today\'s page above.</p></div>';
+    return;
+  }
+  $("entryList").innerHTML = list.map(entryCard).join("");
+}
+function drawChart(){
+  var cv = $("moodChart");
+  if(!cv) return;
+  var ctx = null;
+  try{ ctx = cv.getContext("2d"); }catch(e){}
+  if(!ctx) return;
+  var data = weekMoodAvg();
+  var W = cv.width, H = cv.height;
+  ctx.clearRect(0,0,W,H);
+  var padL=34, padB=26, padT=14;
+  var cw = (W-padL-16)/7, ch = H-padB-padT;
+  ctx.strokeStyle="#e5d9c3"; ctx.lineWidth=1;
+  for(var g=0; g<=5; g++){
+    var y = padT + ch - (g/5)*ch;
+    ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(W-16,y); ctx.stroke();
+    ctx.fillStyle="#8a715a"; ctx.font="11px Inter, sans-serif"; ctx.textAlign="right";
+    ctx.fillText(String(g), padL-8, y+4);
+  }
+  var pts=[];
+  data.vals.forEach(function(v,i){
+    var x = padL + i*cw + cw/2;
+    var d = new Date(); d.setDate(d.getDate()-(6-i));
+    ctx.fillStyle="#8a715a"; ctx.font="11px Inter, sans-serif"; ctx.textAlign="center";
+    ctx.fillText(["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()], x, H-8);
+    if(v===null) return;
+    var y = padT + ch - (v/5)*ch;
+    pts.push([x,y]);
+    ctx.beginPath(); ctx.arc(x,y,6,0,Math.PI*2);
+    ctx.fillStyle = v>=4 ? "#d9a441" : (v>=3 ? "#a98a6b" : "#b4552d");
+    ctx.fill();
+    ctx.beginPath(); ctx.arc(x,y,6,0,Math.PI*2); ctx.strokeStyle="#fffdf7"; ctx.lineWidth=2; ctx.stroke();
+  });
+  if(pts.length>1){
+    ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]);
+    for(var k=1;k<pts.length;k++) ctx.lineTo(pts[k][0],pts[k][1]);
+    ctx.strokeStyle="#b4552d"; ctx.lineWidth=2; ctx.stroke();
+  }
+}
+function renderInsights(){
+  var data = weekMoodAvg();
+  $("chartNote").textContent = data.n
+    ? "Average mood this week: " + data.avg.toFixed(1) + " out of 5 across " + data.n + " pages."
+    : "No pages this week yet — write one and the line appears.";
+  var n = state.entries.length;
+  var st = currentStreak();
+  var tm = topMood();
+  var dots = weekDots();
+  var on = dots.filter(function(x){ return x.has; }).length;
+  $("summaryLine").textContent = "You wrote on " + on + " of the last 7 days, most often feeling " + tm.mood.label.toLowerCase() +
+    ". Your longest run is " + bestStreak() + " days" + (st>0 ? ", and you are on a " + st + "-day streak right now" : "") +
+    ". Keep the chain going — one honest page a day is enough.";
+  var counts={}; MOODS.forEach(function(m){ counts[m.id]=0; });
+  state.entries.forEach(function(e){ if(counts[e.mood]!==undefined) counts[e.mood]++; });
+  var max = 1; MOODS.forEach(function(m){ if(counts[m.id]>max) max=counts[m.id]; });
+  var html="";
+  MOODS.forEach(function(m){
+    var c = counts[m.id];
+    html += '<div class="dist-row"><span>'+m.label+'</span><div class="bar"><i style="width:'+Math.round(c/max*100)+'%;background:'+m.color+'"></i></div><span>'+c+'</span></div>';
+  });
+  $("moodDist").innerHTML = html;
+  drawChart();
+}
+function renderDeck(){
+  var idx = state.deckIdx % PROMPTS.length;
+  $("deckPrompt").textContent = PROMPTS[idx];
+  var html="";
+  PROMPTS.forEach(function(p,i){
+    html += '<button type="button" class="chip'+(i===idx?" on":"")+'" data-prompt="'+i+'">Prompt '+(i+1)+'</button>';
+  });
+  $("promptList").innerHTML = html;
+}
+function renderJar(){
+  var items = gratList();
+  $("jarCount").textContent = items.length;
+  $("jarList").innerHTML = items.map(function(g){
+    return '<li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#b4552d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>'+esc(g)+'</span></li>';
